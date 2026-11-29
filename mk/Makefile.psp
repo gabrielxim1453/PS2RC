@@ -54,9 +54,12 @@ obj/gen/%.o: gen/%.c hle/rt/r5900_rt.h
 	@mkdir -p obj/gen
 	@t0=$$(date +%s); $(CC) $(CFLAGS) $(GEN_EXTRA) -w -c $< -o $@ && echo "psp-gcc -c $< $$(( $$(date +%s) - t0 )) s"
 
+HLE_OPT  = -O3 -fno-rounding-math -fno-trapping-math -fno-signed-zeros -fomit-frame-pointer
+obj/hle/r5900_rt.o: HLE_OPT =
+
 obj/hle/%.o: hle/%.c $(wildcard hle/*.h) hle/hooks.def hle/rt/r5900_rt.h
 	@mkdir -p obj/hle
-	$(CC) $(CFLAGS) $(HLEFLAGS) $(HLE_EXTRA) -c $< -o $@
+	$(CC) $(CFLAGS) $(HLE_OPT) $(HLEFLAGS) $(HLE_EXTRA) -c $< -o $@
 
 obj/hle/%.o: hle/%.S
 	@mkdir -p obj/hle
