@@ -86,7 +86,7 @@ zones = "zones.def"                          # ZONES default
 sites = "sites.def"                          # call sites routed through HLE handlers (the far-entity policy)
 layout = "layout"                            # LAYOUT default
 pkg_out = "{work}/phase6psp"                 # PKG_OUT default
-y_hdr = "mb,be,ffp"                          # Y_HDR default: runtime-header levers (ca2: PSP only)
+y_hdr = "mb,be,ca2"                          # Y_HDR default: runtime-header levers (ca2: PSP only)
 y_gen = "-fsched-pressure"                   # Y_GEN default: extra flags of the generated units (PSP)
 sources = ["src", "engine/render", "engine/iop_rpc"]   # the pack's C modules (+ host/ psp/ subdirs)
 audio_sources = ["engine/sound"]             # compiled with AUDIO=1: the sound-driver interface and its outputs
