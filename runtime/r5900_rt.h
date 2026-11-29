@@ -553,9 +553,7 @@ static inline R5900Reg128 mmi_pminw(R5900Reg128 a, R5900Reg128 b) {
 }
 static inline uint32_t plzcw1(int32_t v) {           /* leading bits equal to the sign bit, minus one */
     uint32_t x = (uint32_t)(v < 0 ? ~v : v);
-    uint32_t n = 0;
-    for (int i = 31; i >= 0 && !((x >> i) & 1); i--) n++;
-    return n - 1;
+    return x ? (uint32_t)__builtin_clz(x) - 1u : 31u;
 }
 static inline R5900Reg128 mmi_plzcw(R5900Reg128 old, R5900Reg128 s) {
     old.w[0] = plzcw1(s.sw[0]); old.w[1] = plzcw1(s.sw[1]); return old;
