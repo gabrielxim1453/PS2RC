@@ -274,7 +274,7 @@ def patch(text, mode="host", alias="inline", maskbase=False):
     return "\n".join(out)
 
 
-Y_LEVERS = ("mb", "mbk", "mbb", "be", "ca", "ca2", "gctx", "gctx1")  # speed levers, off by default; mb = mbk + mbb
+Y_LEVERS = ("mb", "mbk", "mbb", "be", "ca", "ca2", "ffp", "gctx", "gctx1")  # speed levers, off by default; mb = mbk + mbb
 Y_MB_OLD = "#define RMB_PTR(m, b, o) ((m).ram + ((uint32_t)(b) & (m).mask) + (int32_t)(o))"
 Y_MB_NEW = """/* lever "mb": the window mask is the constant RT_Y_MASK (every R5900Ctx of the HLE has ram_mask =
    HLE_RAM_SIZE - 1; Allegrex: ext, no mask register, no load of c->ram_mask) and ram + (base & mask) goes through an
@@ -355,6 +355,23 @@ Y_CA_V_NEW = """VU0_INLINE uint32_t vu0_clamp(uint32_t x)          /* lever "ca"
 }"""
 
 
+Y_FFP_FIN_OLD = """static inline uint32_t f_in(uint32_t x) {
+    uint32_t e = x & 0x7F800000u;
+    if (e == 0) return x & 0x80000000u;
+    if (e == 0x7F800000u) return (x & 0x80000000u) | F_FMAX;
+    return x;
+}"""
+Y_FFP_FIN_NEW = 'static inline __attribute__((always_inline)) uint32_t f_in(uint32_t x) { return x; }   /* lever "ffp" */'
+Y_FFP_FOUT_OLD = """static inline uint32_t f_out(uint32_t x) {
+    uint32_t e = x & 0x7F800000u;
+    if (e == 0x7F800000u) return (x & 0x80000000u) | F_FMAX;
+    if (e == 0) return x & 0x80000000u;
+    return x;
+}"""
+Y_FFP_FOUT_NEW = 'static inline __attribute__((always_inline)) uint32_t f_out(uint32_t x) { return x; }   /* lever "ffp" */'
+Y_FFP_F5_NEW = 'static inline __attribute__((always_inline)) uint32_t f_in5(uint32_t x) { return x; }   /* lever "ffp" */'
+Y_FFP_V_NEW = 'VU0_INLINE uint32_t vu0_clamp(uint32_t x) { return x; }   /* lever "ffp" */'
+
 Y_GCTX_OLD = "} R5900Ctx;\n"
 Y_GCTX_NEW = """} R5900Ctx;
 
@@ -422,6 +439,14 @@ def patch_y(text, levers, mode):
         for old, new in ((Y_CA_F_OLD, Y_CA2_F_NEW), (Y_CA_V_OLD, Y_CA_V_NEW.replace('lever "ca"', 'lever "ca2"'))):
             if text.count(old) != 1:
                 raise SystemExit("patch_rt_header: --y ca2: %r not found exactly once" % old.split("\n")[0])
+            text = text.replace(old, new)
+    if "ffp" in levers:
+        if "ca" in levers or "ca2" in levers:
+            raise SystemExit("patch_rt_header: --y ffp excludes ca and ca2")
+        for old, new in ((Y_CA_F_OLD, Y_FFP_F5_NEW), (Y_CA_V_OLD, Y_FFP_V_NEW),
+                         (Y_FFP_FIN_OLD, Y_FFP_FIN_NEW), (Y_FFP_FOUT_OLD, Y_FFP_FOUT_NEW)):
+            if text.count(old) != 1:
+                raise SystemExit("patch_rt_header: --y ffp: %r not found exactly once" % old.split("\n")[0])
             text = text.replace(old, new)
     if "be" in levers:
         if text.count(Y_BE_OLD) != 1:
