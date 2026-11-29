@@ -64,7 +64,7 @@ int hle_splash_show(const char *dir);           /* psp/hle_splash.c: community Q
 #endif
 
 PSP_MODULE_INFO(HLE_PACK_PSP_MODULE, 0, 1, 0);
-PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
+PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU);
 PSP_MAIN_THREAD_STACK_SIZE_KB(128);
 PSP_HEAP_SIZE_KB(768);
 
@@ -1318,7 +1318,7 @@ int main(int argc, char **argv)
     SceUID cbt = sceKernelCreateThread("hle_exit_cb", exit_cb_thread, 0x11, 0x4000, THREAD_ATTR_USER, NULL);
     if (cbt < 0 || sceKernelStartThread(cbt, 0, NULL) < 0) exit_cb_status = cbt < 0 ? cbt : -1;
     /* the game runs in its own PSP thread: its stack holds the coroutine stacks of the guest threads */
-    SceUID gt = sceKernelCreateThread("hle_game", game_main, 0x20, GAME_STACK, THREAD_ATTR_USER, NULL);
+    SceUID gt = sceKernelCreateThread("hle_game", game_main, 0x20, GAME_STACK, THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU, NULL);
     if (gt < 0 || sceKernelStartThread(gt, 0, NULL) < 0) {
         pspDebugScreenPrintf("FATAL: cannot start the game thread (%08x)\n", (unsigned)gt);
         wait_exit_button();
