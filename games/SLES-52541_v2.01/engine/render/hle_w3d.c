@@ -1105,32 +1105,9 @@ void w3d_drv_mat(uint32_t a, M43 *o)
 
 void w3d_mat_mul(const M43 *a, const M43 *b, M43 *o)
 {
-#ifdef HLE_PSP
-    __asm__ volatile (
-        "lv.s   S000,  0(%1)\n\t" "lv.s   S001,  4(%1)\n\t" "lv.s   S002,  8(%1)\n\t"
-        "lv.s   S010, 12(%1)\n\t" "lv.s   S011, 16(%1)\n\t" "lv.s   S012, 20(%1)\n\t"
-        "lv.s   S020, 24(%1)\n\t" "lv.s   S021, 28(%1)\n\t" "lv.s   S022, 32(%1)\n\t"
-        "lv.s   S030, 36(%1)\n\t" "lv.s   S031, 40(%1)\n\t" "lv.s   S032, 44(%1)\n\t"
-        "lv.s   S100,  0(%0)\n\t" "lv.s   S101,  4(%0)\n\t" "lv.s   S102,  8(%0)\n\t"
-        "lv.s   S110, 12(%0)\n\t" "lv.s   S111, 16(%0)\n\t" "lv.s   S112, 20(%0)\n\t"
-        "lv.s   S120, 24(%0)\n\t" "lv.s   S121, 28(%0)\n\t" "lv.s   S122, 32(%0)\n\t"
-        "lv.s   S130, 36(%0)\n\t" "lv.s   S131, 40(%0)\n\t" "lv.s   S132, 44(%0)\n\t"
-        "vtfm3.t C200, M000, C100\n\t"
-        "vtfm3.t C210, M000, C110\n\t"
-        "vtfm3.t C220, M000, C120\n\t"
-        "vtfm3.t C230, M000, C130\n\t"
-        "vadd.t  C230, C230, C030\n\t"
-        "sv.s   S200,  0(%2)\n\t" "sv.s   S201,  4(%2)\n\t" "sv.s   S202,  8(%2)\n\t"
-        "sv.s   S210, 12(%2)\n\t" "sv.s   S211, 16(%2)\n\t" "sv.s   S212, 20(%2)\n\t"
-        "sv.s   S220, 24(%2)\n\t" "sv.s   S221, 28(%2)\n\t" "sv.s   S222, 32(%2)\n\t"
-        "sv.s   S230, 36(%2)\n\t" "sv.s   S231, 40(%2)\n\t" "sv.s   S232, 44(%2)\n\t"
-        : : "r"(a), "r"(b), "r"(o) : "memory"
-    );
-#else
     for (int r = 0; r < 4; r++)
         for (int k = 0; k < 3; k++)
             o->m[r][k] = a->m[r][0] * b->m[0][k] + a->m[r][1] * b->m[1][k] + a->m[r][2] * b->m[2][k] + (r == 3 ? b->m[3][k] : 0.0f);
-#endif
 }
 static inline void xform(const M43 *m, float x, float y, float z, float *o)
 {
